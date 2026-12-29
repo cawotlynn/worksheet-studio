@@ -1,0 +1,139 @@
+@import 'tailwindcss';
+
+/* Tailwind v4 is configured here instead of in tailwind.config.js. */
+@theme {
+  --color-canvas: #f7f6ff;
+  --color-ink: #1e1b4b;
+  --color-muted: #5b5780;
+  --color-line: #dcd8f7;
+  --color-field: #8a85b5;
+  --color-primary: #6355e8;
+  --color-primary-bright: #7c6ff6;
+  --color-primary-soft: #c9c3fb;
+  --color-primary-tint: #efedff;
+  --color-pink: #ff78b7;
+  --color-cyan: #38d3e8;
+  --color-yellow: #ffd43b;
+  --color-danger: #b4235f;
+
+  --font-sans: 'Inter Variable', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fredoka', 'Noto Sans SC', ui-rounded, system-ui, sans-serif;
+
+  --shadow-pop: 3px 3px 0 var(--color-ink);
+  --shadow-pop-sm: 2px 2px 0 var(--color-ink);
+  --shadow-sticker: 5px 5px 0 var(--color-ink);
+  --shadow-sheet: 7px 7px 0 var(--color-primary-soft);
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+    background-image: radial-gradient(rgb(99 85 232 / 0.16) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+  }
+  button:not(:disabled),
+  select,
+  input[type='range'] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-primary-bright);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-xl border-2 border-ink bg-white px-3 py-2 text-base disabled:border-field disabled:bg-primary-tint sm:text-sm;
+  }
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold;
+  }
+
+  /* Buttons sit above the page and press down into their shadow. */
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center rounded-full border-2 border-ink px-5 text-sm font-semibold shadow-pop transition-[translate,box-shadow,background-color] duration-100;
+  }
+  .btn:hover {
+    @apply translate-px shadow-pop-sm;
+  }
+  .btn:active {
+    @apply translate-[3px] shadow-none;
+  }
+  .btn-primary {
+    @apply bg-primary text-white;
+  }
+  .btn-secondary {
+    @apply bg-white hover:bg-primary-tint;
+  }
+  .btn:disabled {
+    @apply translate-none border-field bg-primary-tint text-muted shadow-none;
+  }
+
+  .chip {
+    @apply min-h-9 rounded-full border-2 border-field bg-white px-3 py-1 text-left text-[0.8125rem] leading-snug font-medium transition-[border-color,background-color,box-shadow] duration-100 hover:border-ink hover:bg-primary-tint disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted;
+  }
+  .chip[aria-pressed='true'] {
+    @apply border-ink bg-primary-soft shadow-pop-sm;
+  }
+  .chip-topic[aria-pressed='true']:nth-child(3n + 1) {
+    @apply bg-yellow;
+  }
+  .chip-topic[aria-pressed='true']:nth-child(3n + 2) {
+    @apply bg-cyan;
+  }
+  .chip-topic[aria-pressed='true']:nth-child(3n) {
+    @apply bg-pink;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full border-2 border-ink px-2.5 py-0.5 text-[0.8125rem] font-semibold;
+  }
+
+  /* The handout stays plain: white paper, dark text, no decoration inside. */
+  .sheet {
+    @apply mx-auto w-full max-w-[210mm] rounded-2xl border-2 border-ink bg-white px-5 py-8 shadow-sheet sm:px-14 sm:py-14;
+  }
+  .ruled-line {
+    @apply h-9 border-b border-stone-400 print:h-8;
+  }
+}
+
+/* A4 output: everything except the sheet carries `print:hidden`. */
+@page {
+  size: A4;
+  margin: 16mm 17mm 18mm;
+}
+
+@media print {
+  /* Neutral ink, so nothing on paper needs a colour cartridge. */
+  :root {
+    --color-ink: #000;
+    --color-muted: #4a4a4a;
+    --color-line: #c8c8c8;
+  }
+  html {
+    font-size: 11pt;
+  }
+  body {
+    background: white;
+  }
+  .sheet {
+    min-height: 0;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .keep-together {
+    break-inside: avoid;
+  }
+  .sheet :is(h2, h3) {
+    break-after: avoid;
+  }
+  .sheet p {
+    orphans: 3;
+    widows: 3;
+  }
+}
