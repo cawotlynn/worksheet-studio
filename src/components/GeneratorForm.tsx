@@ -130,8 +130,14 @@ export function GeneratorForm({ value, busy, onChange, onSubmit }: Props) {
       </div>
 
       <div className="border-t-2 border-ink bg-white px-4 py-4 sm:px-6 lg:sticky lg:bottom-0">
-        <button type="submit" className="btn btn-primary w-full" disabled={busy}>
-          {busy ? 'Writing worksheet…' : 'Create worksheet'}
+        <button type="submit" className="btn btn-primary w-full gap-2" disabled={busy}>
+          {busy && (
+            <span
+              aria-hidden="true"
+              className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+            />
+          )}
+          {busy ? 'Generating…' : 'Create worksheet'}
         </button>
       </div>
     </form>

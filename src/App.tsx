@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GenerateResponse, WorksheetRequest } from '../shared/worksheet'
+import type { GenerationJob } from './components/GenerationProgress'
 import { GeneratorForm } from './components/GeneratorForm'
 import { Header, type View } from './components/Header'
 import { Library } from './components/Library'
@@ -10,6 +11,7 @@ import { WorksheetSheet } from './components/WorksheetSheet'
 import { fetchLiveStatus, requestRefinement, RequestError, requestWorksheet } from './lib/api'
 import { libraryAvailable, LibraryError, saveWorksheet } from './lib/library'
 import { DEFAULT_REQUEST } from './lib/presets'
+import { FILL_MS, REST_MS, wait } from './lib/progress'
 
 const APP_TITLE = 'Lesson & Worksheet Studio'
 const UNSAVED: SaveState = { status: 'unsaved' }
@@ -30,6 +32,7 @@ export function App() {
   const [requested, setRequested] = useState<WorksheetRequest | null>(null)
   const [previous, setPrevious] = useState<Snapshot | null>(null)
   const [task, setTask] = useState<Task | null>(null)
+  const [job, setJob] = useState<GenerationJob | null>(null)
   const [error, setError] = useState<{ message: string; retry: WorksheetRequest | null } | null>(null)
   const [note, setNote] = useState<string | null>(null)
   const [showAnswers, setShowAnswers] = useState(false)
@@ -83,8 +86,13 @@ export function App() {
   }
 
   function createWorksheet(details: WorksheetRequest, sample = false) {
+    const started: GenerationJob = { details, sample, startedAt: Date.now(), done: false }
+    setJob(started)
     return run('generating', details, async (signal) => {
       const response = await requestWorksheet(details, sample, signal)
+      // Let the progress bar reach the end before the worksheet replaces it.
+      setJob({ ...started, done: true })
+      await wait(FILL_MS + REST_MS, signal)
       show(response, UNSAVED)
       setRequested(details)
       setPrevious(null)
@@ -161,7 +169,8 @@ export function App() {
           <section
             ref={previewRef}
             aria-label="Worksheet preview"
-            aria-busy={task !== null}
+            // Not set while generating, because it can silence the progress messages inside.
+            aria-busy={task === 'refining'}
             className={`min-w-0 scroll-mt-16 px-4 py-6 sm:px-8 sm:py-8 lg:min-h-[calc(100dvh-4rem)] print:min-h-0 print:p-0 ${welcome ? 'max-lg:order-first' : ''}`}
           >
             {error && task === null && (
@@ -171,8 +180,8 @@ export function App() {
               </div>
             )}
 
-            {task === 'generating' ? (
-              <LoadingSheet />
+            {task === 'generating' && job ? (
+              <LoadingSheet key={job.startedAt} job={job} demo={job.sample || live === false} />
             ) : result ? (
               <>
                 <div className="mx-auto mb-5 max-w-[210mm] space-y-3 print:hidden">

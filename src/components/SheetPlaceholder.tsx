@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
 import type { WorksheetRequest } from '../../shared/worksheet'
 import { PRESETS } from '../lib/presets'
 import { HeroDoodle, StarterDoodle } from './Doodles'
+import { GenerationProgress, type GenerationJob } from './GenerationProgress'
 
 const STICKERS = [
   'bg-yellow -rotate-1',
@@ -54,18 +54,10 @@ function Bar({ className }: { className: string }) {
 }
 
 /** Mirrors the layout of the finished sheet, so nothing jumps when it arrives. */
-export function LoadingSheet() {
-  const [slow, setSlow] = useState(false)
-  useEffect(() => {
-    const timer = setTimeout(() => setSlow(true), 12_000)
-    return () => clearTimeout(timer)
-  }, [])
-
+export function LoadingSheet({ job, demo }: { job: GenerationJob; demo: boolean }) {
   return (
     <div>
-      <p role="status" className="mx-auto mb-4 max-w-[210mm] text-sm text-muted">
-        {slow ? 'Still writing. Long or bilingual worksheets can take a few minutes.' : 'Writing your worksheet and answer key…'}
-      </p>
+      <GenerationProgress job={job} demo={demo} />
       <div aria-hidden="true" className="sheet min-h-[297mm]">
         <div className="animate-pulse motion-reduce:animate-none">
           <Bar className="h-4 w-36" />
