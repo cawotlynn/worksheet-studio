@@ -29,11 +29,13 @@ I volunteer as a tutor with Ajar-Ajar Malaysia, and built this to make weekly le
 | --- | --- |
 | ![Bilingual fractions worksheet showing answers and explanations in English and Chinese](docs/screenshots/bilingual-worksheet.png) | ![Library listing four saved worksheets with subject badges](docs/screenshots/library.png) |
 
-## Demo Mode
+## AI Live and Demo Mode
 
-The live site runs in **Demo Mode**. It uses bilingual samples written in advance, one for each subject, so it needs no API key and exposes none. Samples can't follow custom topics or student notes, and the app says so when that happens.
+The live site runs in **AI Live** mode: Gemini writes each worksheet, usually in 20–40 seconds. The API key is stored as a server-side secret and is never sent to the browser.
 
-The Gemini integration is built in and switches on when `GEMINI_API_KEY` is set on the server. Automated tests cover it using simulated model replies.
+Without `GEMINI_API_KEY`, the app runs in **Demo Mode**. It uses bilingual samples written in advance, one for each subject. Samples can't follow custom topics or student notes, and the app says so when that happens.
+
+Automated tests cover the Gemini integration using simulated model replies.
 
 ## Run it locally
 
