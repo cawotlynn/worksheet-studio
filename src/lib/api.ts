@@ -25,11 +25,12 @@ async function post(path: string, payload: unknown, signal: AbortSignal): Promis
 
   const body = (await response.json().catch(() => null)) as GenerateResponse | GenerateErrorResponse | null
   if (response.ok && body && 'worksheet' in body) return body
-  throw new RequestError(
-    body && 'error' in body && body.error?.message
-      ? body.error.message
-      : 'The worksheet could not be created. Please try again.',
-  )
+  // The Vercel firewall limits requests per visitor, and its reply has no message of ours.
+  const fallback = response.status === 429
+    ? 'You have made several requests in a short time. Please wait about 10 minutes and try again.'
+    : 'The worksheet could not be created. Please try again.'
+  const ownError = body && 'error' in body && response.headers.get('x-vercel-mitigated') === null ? body.error : null
+  throw new RequestError(ownError?.message || fallback)
 }
 
 export function requestWorksheet(details: WorksheetRequest, sample: boolean, signal: AbortSignal) {
