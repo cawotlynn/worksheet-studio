@@ -5,6 +5,7 @@ import {
   modelSchema,
   sheetLanguages,
   type LanguageCode,
+  type LanguageMode,
   type RefineRequest,
   type Worksheet,
   type WorksheetRequest,
@@ -66,6 +67,23 @@ ${JSON.stringify({ change: instruction, details, worksheet })}`
   return askForWorksheet(details, message, apiKey)
 }
 
+/**
+ * Gemini rejects schemas with many length and number limits as too complex, so
+ * they are left out here. parseWorksheet still checks every reply against them.
+ */
+function replySchema(language: LanguageMode) {
+  const { $schema: _, ...schema } = z.toJSONSchema(modelSchema(language), {
+    override: ({ jsonSchema }) => {
+      delete jsonSchema.minLength
+      delete jsonSchema.minItems
+      delete jsonSchema.maxItems
+      delete jsonSchema.minimum
+      delete jsonSchema.maximum
+    },
+  })
+  return schema
+}
+
 async function askForWorksheet(
   details: WorksheetRequest,
   message: string,
@@ -74,7 +92,7 @@ async function askForWorksheet(
 ): Promise<Worksheet> {
   const ai = new GoogleGenAI({ apiKey })
   const abortSignal = AbortSignal.timeout(TIME_LIMIT_MS)
-  const { $schema: _, ...responseJsonSchema } = z.toJSONSchema(modelSchema(details.language))
+  const responseJsonSchema = replySchema(details.language)
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     let reply: string | undefined
